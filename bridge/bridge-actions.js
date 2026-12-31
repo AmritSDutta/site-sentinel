@@ -2,14 +2,15 @@
 // The build names this file in bridge/agent-manifest.json. The bridge loads it in a
 // hidden frame on this site's origin. It has no page and no per-visitor state.
 import { SentinelActions } from "../sentinel/actions.js";
+import { Partners } from "./partners.js";
 
 /**
- * Both reads return only public facts about the address the caller asks for, and fetch
- * with GET only, so every site may call them.
+ * Shares the reads with approved partners only (bridge/partners.js), and lets each one
+ * inspect only its own origin. The runtime's bridge offers an action only to callers
+ * listed in its callerOrigins, and passes the caller's origin, taken from the browser's
+ * message event, to execute.
  */
 export class BridgeActions {
-  static EVERY_SITE = ["*"];
-
   /**
    * Register the shared reads.
    *
@@ -18,8 +19,8 @@ export class BridgeActions {
   static registerActions(actions) {
     SentinelActions.register(actions, {
       availability: "bridge",
-      callerOrigins: BridgeActions.EVERY_SITE,
-    });
+      callerOrigins: [...Partners.ORIGINS],
+    }, {}, { selfOnly: true });
   }
 }
 

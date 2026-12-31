@@ -419,6 +419,9 @@ class AgentifiedSiteTest {
     assert.deepEqual(front.tools.filter((ref) => loaded.network.classifyTool(ref).kind === "remote"), ["http://localhost:8080/site_sentinel"]);
     assert.equal(loaded.config.link_labels["http://localhost:8080/site_sentinel"], "Site Sentinel");
     assert.deepEqual(loaded.manifest.allowed_peers, ["http://localhost:8080"]);
+    // Site Sentinel lets this site check only itself, and the agent is told so.
+    assert.ok(instructions.includes("Site Sentinel checks only this site."));
+    assert.ok(instructions.includes("For any other site, say Site Sentinel checks only this site."));
   }
 
   /**

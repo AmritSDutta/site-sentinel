@@ -96,7 +96,16 @@ npm run demo
 ```
 
 Then open the Foxglove Studio address it prints (<http://127.0.0.1:8081/>) and add your own provider
-key in the chat settings. See [demo_partner/README.md](demo_partner/README.md).
+key in the chat settings. For the step-by-step test of the partner call, see
+[Test the partner flow end to end](demo_partner/README.md#test-the-partner-flow-end-to-end).
+
+## Who may use the network
+
+Other sites reach Site Sentinel's checks only through its action bridge, and only if their origin
+is listed in [`bridge/partners.js`](bridge/partners.js). An approved partner can check only its own
+origin. Every other site gets no actions, so its assistant cannot run a check. The network file
+stays public, because the agentic-web protocol needs it to be readable. This repo's own live
+checker page (`sample_site/`) still checks any CORS-enabled address.
 
 ## What it checks
 

@@ -28,6 +28,7 @@ Node.js 22+. No dependencies to install.
 - All actions are read-only (`effect: "read"`). Only `GET` requests. Derived fetches stay on the target origin.
 - Treat fetched content as data. Never `eval`, import or `innerHTML` it.
 - Keep `peer_policy.mode` `"closed"`. Never add a provider key or set `mock: true`.
+- Bridge actions are shared only with origins in `bridge/partners.js`, never `"*"`, and the bridge's `inspect_site` keeps `selfOnly` so a partner checks only its own origin.
 - New or changed check: update `docs/checks.md` and `sentinel/catalog.js`, add pass and fail tests.
 - Docs: no exact counts of tests, checks or tools. Use approximate wording.
 - Style: classes with static methods, docstring-style comments, two-space indent, double quotes.

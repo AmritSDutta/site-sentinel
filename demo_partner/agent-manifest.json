@@ -5,7 +5,7 @@
       "name": "foxglove_studio",
       "front_man": "foxglove_assistant",
       "hocon": "./foxglove_studio.network.json",
-      "description": "Ask about Foxglove Studio's packages and prices, build a quote, request a call, or check a site's agent readiness.",
+      "description": "Ask about Foxglove Studio's packages and prices, build a quote, request a call, or check this site's agent readiness.",
       "tags": [
         "agentified-website",
         "demo"
@@ -14,7 +14,7 @@
         "What does the Studio package include, and what does it cost with the agent-ready setup?",
         "Put the Launch package with the accessibility audit in my quote.",
         "Request a call about my quote for tomorrow morning. I'm Ana Silva, ana.silva@example.com.",
-        "Is https://example.com ready for AI agents?",
+        "Is this site ready for AI agents, and how safe is it?",
         "Can you host my site and take my payment?"
       ]
     }
