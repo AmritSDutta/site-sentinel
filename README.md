@@ -63,4 +63,4 @@ write action against an inspected site.
 ## License
 
 See [LICENSE](LICENSE). Vendored upstream files in `skills/`, `conformance/` and `runtime/`
-keep their own licenses.
+keep their own licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).

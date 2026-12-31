@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "site_sentinel",
+      "front_man": "site_sentinel_assistant",
+      "aliases": [
+        "site_sentinel",
+        "site_sentinel_assistant"
+      ],
+      "url": "site_sentinel"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
