@@ -9,7 +9,7 @@ npm run check:network    # build with --check; fails on errors or drift
 npm run serve            # http://localhost:8080 with CORS headers
 ```
 
-Open `http://localhost:8080/sample_site/` for the live checker.
+Open `http://127.0.0.1:8080/sample_site/` for the live checker.
 
 ## Editing rules
 
@@ -31,7 +31,7 @@ file check. Tests never call an LLM and need no key or browser. The test runner 
 
 ```shell
 npm run serve &
-node conformance/check_site.mjs http://localhost:8080/sample_site/ --local-site --files-only
+node conformance/check_site.mjs http://127.0.0.1:8080/sample_site/ --local-site --files-only
 ```
 
 The full page check needs Chrome and is not part of CI.
