@@ -26,28 +26,35 @@ function walk(dir, out = []) {
   return out;
 }
 
-test("generated network files are in sync with the hocon and manifest (build --check)", () => {
-  const output = execFileSync(process.execPath, [
-    "skills/agentify-website/scripts/build_network.mjs", "site_sentinel.hocon", "--manifest", "agent-manifest.json", "--check",
-  ], { cwd: ROOT, encoding: "utf8" });
-  assert.match(output, /up to date/);
-  assert.doesNotMatch(output, /WARNING|ERROR/);
-});
+const SITES = [
+  { folder: ".", hocon: "site_sentinel.hocon" },
+  { folder: "demo_partner", hocon: "foxglove_studio.hocon" },
+];
 
-test("runtime/ is an unmodified copy of the vendored skill's runtime", () => {
-  const source = path.join(ROOT, "skills/agentify-website/runtime");
-  const compare = (dir) => {
-    for (const name of readdirSync(path.join(source, dir))) {
-      const rel = path.join(dir, name);
-      if (statSync(path.join(source, rel)).isDirectory()) {
-        compare(rel);
-      } else {
-        assert.ok(readFileSync(path.join(source, rel)).equals(readFileSync(path.join(ROOT, "runtime", rel))), rel);
+for (const site of SITES) {
+  test(`${site.folder}: generated network files are in sync with the hocon and manifest (build --check)`, () => {
+    const output = execFileSync(process.execPath, [
+      path.join(ROOT, "skills/agentify-website/scripts/build_network.mjs"), site.hocon, "--manifest", "agent-manifest.json", "--check",
+    ], { cwd: path.join(ROOT, site.folder), encoding: "utf8" });
+    assert.match(output, /up to date/);
+    assert.doesNotMatch(output, /WARNING|ERROR/);
+  });
+
+  test(`${site.folder}/runtime/ is an unmodified copy of the vendored skill's runtime`, () => {
+    const source = path.join(ROOT, "skills/agentify-website/runtime");
+    const compare = (dir) => {
+      for (const name of readdirSync(path.join(source, dir))) {
+        const rel = path.join(dir, name);
+        if (statSync(path.join(source, rel)).isDirectory()) {
+          compare(rel);
+        } else {
+          assert.ok(readFileSync(path.join(source, rel)).equals(readFileSync(path.join(ROOT, site.folder, "runtime", rel))), rel);
+        }
       }
-    }
-  };
-  compare("");
-});
+    };
+    compare("");
+  });
+}
 
 test("the manifest is read-only, closed and key-free", () => {
   const manifest = json("agent-manifest.json");

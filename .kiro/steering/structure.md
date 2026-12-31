@@ -16,6 +16,7 @@ runtime/                     copied unchanged from skills/agentify-website/runti
 skills/agentify-website/     vendored upstream skill (build + serve scripts)
 conformance/                 vendored upstream conformance checker
 sample_site/index.html       single-page UI with the live checker
+demo_partner/                separate demo site (Foxglove Studio) whose assistant calls Sentinel
 tests/                       hermetic node:test suites
 docs/                        developer documentation
 .kiro/                       steering and specs

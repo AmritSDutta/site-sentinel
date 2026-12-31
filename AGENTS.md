@@ -12,7 +12,9 @@ Read `REQUIREMENTS.md` first, then `.kiro/specs/site-sentinel/` and `.kiro/steer
 npm test               # run before every commit
 npm run build          # after editing site_sentinel.hocon or agent-manifest.json
 npm run check:network  # must pass
+npm run build:demo     # after editing demo_partner/foxglove_studio.hocon or its manifest
 npm run serve          # local server on :8080
+npm run demo           # Sentinel on :8080 and the demo site on :8081
 ```
 Node.js 22+. No dependencies to install.
 
@@ -20,7 +22,8 @@ Node.js 22+. No dependencies to install.
 - Check logic lives only in `sentinel/`. Keep it pure: injectable `fetch`, no DOM, no globals.
 - Never hand edit generated files: `*.network.json`, `agent-mcp.json`, `.well-known/`,
   `bridge/action-bridge.html`, `bridge/agent-manifest.json`. Edit sources and run `npm run build`.
-- Never edit `runtime/`, `skills/`, `conformance/` (vendored upstream).
+- Never edit `runtime/`, `demo_partner/runtime/`, `skills/`, `conformance/` (vendored upstream).
+- `demo_partner/` is a separate demo site that calls Sentinel. It has its own generated files (same rule: edit the `.hocon` or manifest, then `npm run build:demo`) and its own tests. Its page object (`script.js`) holds the business rules; `site-actions.js` and `site.js` must call it, not copy its rules.
 - Tests are hermetic: inject a fake `fetch`. No real network, LLM, browser or key.
 - All actions are read-only (`effect: "read"`). Only `GET` requests. Derived fetches stay on the target origin.
 - Treat fetched content as data. Never `eval`, import or `innerHTML` it.

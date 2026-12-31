@@ -1,0 +1,82 @@
+{
+  "brand": "Foxglove Studio Assistant",
+  "networks": [
+    {
+      "name": "foxglove_studio",
+      "front_man": "foxglove_assistant",
+      "hocon": "./foxglove_studio.network.json",
+      "description": "Ask about Foxglove Studio's packages and prices, build a quote, request a call, or check a site's agent readiness.",
+      "tags": [
+        "agentified-website",
+        "demo"
+      ],
+      "sample_queries": [
+        "What does the Studio package include, and what does it cost with the agent-ready setup?",
+        "Put the Launch package with the accessibility audit in my quote.",
+        "Request a call about my quote for tomorrow morning. I'm Ana Silva, ana.silva@example.com.",
+        "Is https://example.com ready for AI agents?",
+        "Can you host my site and take my payment?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8080"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls Site Sentinel after the visitor agrees. Replace the localhost origin with the hosted Site Sentinel origin before publishing."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "foxglove_studio",
+    "front_man": "foxglove_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#b4325f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "foxglove_studio",
+        "front_man": "foxglove_assistant",
+        "aliases": [
+          "foxglove_studio",
+          "foxglove_assistant"
+        ],
+        "url": "foxglove_studio"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_studio_state",
+      "price_quote",
+      "set_quote",
+      "request_callback"
+    ]
+  }
+}
