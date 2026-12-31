@@ -12,21 +12,75 @@ Two separate verdicts:
 
 An agent-ready site is not necessarily a safe one, so the verdicts are never merged.
 
-## Quick start
+## Run and test
 
-Requires Node.js 22 or newer.
+Requires Node.js 22 or newer. There is nothing to install.
+
+### Run the live checker locally
 
 ```shell
-npm run serve        # serves this folder on http://localhost:8080 with CORS headers
+npm run serve
 ```
 
-Open <http://localhost:8080/sample_site/>. The live checker starts with `../agent-manifest.json`.
-Enter any CORS-enabled origin to check another site.
+Open <http://localhost:8080/sample_site/>, then press **Check**. The address box starts with this
+site's own manifest (`../agent-manifest.json`). To check another site, paste its address. That site
+must send CORS headers for its public files (`Access-Control-Allow-Origin`), or the browser blocks
+the read and the result is a readiness `fail`. Use `http://localhost:<port>` for sites on your machine.
+Stop the server with Ctrl+C.
+
+You can also open the sample page from any static host. Serve the whole repo folder, because the
+page imports `../sentinel/*.js`. Opening the file directly from disk does not work.
+
+### Run the tests
 
 ```shell
-npm test             # hermetic tests, no network or API key
+npm test                # all hermetic tests: no network, no LLM, no key, no browser
+npm run check:network   # fails if the generated network files are out of date
+```
+
+Run one file or one test by name:
+
+```shell
+node --test tests/security.test.mjs
+node --test --test-name-pattern="S03" tests/security.test.mjs
+```
+
+### Rebuild after editing the network
+
+Edit `site_sentinel.hocon` or `agent-manifest.json`, never the generated files, then run:
+
+```shell
+npm run build
 npm run check:network
 ```
+
+### Run the upstream conformance check
+
+With the server running in another terminal:
+
+```shell
+node conformance/check_site.mjs http://127.0.0.1:8080/ --files-only
+```
+
+`--files-only` checks the published files and needs no browser. The overall line says `FAIL`
+because the page check is skipped, so read the per-criterion lines: none should say `FAIL`.
+Use `127.0.0.1` rather than `localhost`, which may resolve to IPv6 where the server does not
+listen. The full page check needs Chrome or Chromium:
+
+```shell
+node conformance/check_site.mjs http://127.0.0.1:8080/ --local-site
+```
+
+It uses your site's actions with made-up values. All of this site's actions are read-only.
+
+### Troubleshooting
+
+| Symptom | Cause |
+| --- | --- |
+| Sample page shows a blank or script error when opened from disk | ES modules need HTTP. Use `npm run serve`. |
+| Checking another site gives readiness `fail` on R04 | That site does not send CORS headers. Nothing to fix here. |
+| `npm run check:network` says a file is out of date | Run `npm run build` and commit the changes. |
+| Port 8080 is in use | `node skills/agentify-website/scripts/serve_site.mjs . --port 8081` |
 
 ## What it checks
 
