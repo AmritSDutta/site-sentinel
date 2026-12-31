@@ -42,9 +42,9 @@ Derived from `/REQUIREMENTS.md`. Acceptance criteria use EARS wording.
 2. THE system SHALL fetch derived files only from the target's own origin.
 
 ## R8 Partner access
-**User story:** As the Sentinel owner, I want only sites I approve to use my network, and only on themselves.
-1. THE bridge SHALL share its actions only with origins listed in `bridge/partners.js`, never `*`.
-2. WHEN a partner calls `inspect_site`, IF the target's origin differs from the caller's origin, THEN THE system SHALL refuse without sending any request.
+**User story:** As the Sentinel owner, I want any site to be able to check itself through my network, but never another site.
+1. THE bridge SHALL share its read actions with every site.
+2. WHEN a site calls `inspect_site` through the bridge, IF the target's origin differs from the caller's origin, THEN THE system SHALL refuse without sending any request.
 3. IF the caller's origin is unknown, THEN THE system SHALL refuse.
 4. THE page-local checker on Sentinel's own site MAY check any address (R6.3).
 

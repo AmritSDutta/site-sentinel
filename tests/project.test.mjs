@@ -68,7 +68,7 @@ test("the manifest is read-only, closed and key-free", () => {
 test("Sentinel's instructions say other sites may check only themselves", () => {
   const network = json("site_sentinel.network.json");
   const front = network.tools.find((tool) => tool.name === "site_sentinel_assistant");
-  assert.match(front.instructions, /only if Site Sentinel approved it, and only to check that site itself/);
+  assert.match(front.instructions, /only to check that site itself, never a different site/);
 });
 
 test("the network's tools match the manifest's actions", () => {

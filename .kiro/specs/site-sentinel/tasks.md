@@ -14,4 +14,4 @@ Status: all tasks landed with the implementation PR.
 - [x] 10. CI workflow running `npm test` and `npm run check:network`.
 - [x] 11. Update README and docs for any drift.
 - [x] 12. `demo_partner/`: themed Foxglove Studio site with chat panel, four site actions, partner call to Site Sentinel, hermetic tests, `npm run demo`.
-- [x] 13. Partner access: approved origins in `bridge/partners.js`, self-only `inspect_site` on the bridge, tests and docs.
+- [x] 13. Partner access: any site may call the bridge, but `inspect_site` checks only the caller's own origin; tests and docs.

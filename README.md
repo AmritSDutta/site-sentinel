@@ -101,11 +101,10 @@ key in the chat settings. For the step-by-step test of the partner call, see
 
 ## Who may use the network
 
-Other sites reach Site Sentinel's checks only through its action bridge, and only if their origin
-is listed in [`bridge/partners.js`](bridge/partners.js). An approved partner can check only its own
-origin. Every other site gets no actions, so its assistant cannot run a check. The network file
-stays public, because the agentic-web protocol needs it to be readable. This repo's own live
-checker page (`sample_site/`) still checks any CORS-enabled address.
+Any site can call Site Sentinel, but only to check itself. Its action bridge refuses a target that
+is not on the calling site's own origin, before sending any request, so site A can never use
+Sentinel to check site B. The browser gives the bridge the caller's origin, so a site cannot fake
+it. This repo's own live checker page (`sample_site/`) still checks any CORS-enabled address.
 
 ## What it checks
 

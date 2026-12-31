@@ -107,11 +107,6 @@ test("the state gives the address Site Sentinel may check: this site's own folde
   assert.equal(page.getState().siteSentinel.checks, "http://127.0.0.1:8081/");
 });
 
-test("the demo's served origin is one Site Sentinel approves", async () => {
-  const { Partners } = await import("../../bridge/partners.js");
-  assert.ok(Partners.ORIGINS.includes(new URL(page.getState().siteSentinel.checks).origin));
-});
-
 test("the page text matches the data it describes", () => {
   assert.ok(html.includes("30% deposit"));
   assert.ok(html.includes(SiteData.STUDIO.email));

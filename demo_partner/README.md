@@ -48,8 +48,7 @@ You can use the page without a key: the quote builder and the callback form work
 This needs a browser and your own provider key. Nothing else is required.
 
 1. Run `npm run demo` from the repository root. It prints both addresses.
-2. Open <http://127.0.0.1:8081/>. Use exactly this address: Site Sentinel approves the origin
-   `http://127.0.0.1:8081`, not `localhost:8081`.
+2. Open <http://127.0.0.1:8081/>.
 3. Scroll to **Ask Foxglove Studio**, open **AI model settings** and add your key.
 4. Ask: "Is this site ready for AI agents, and how safe is it?"
 5. A consent card names **Site Sentinel** and shows the request. Before you answer, nothing from
@@ -63,8 +62,7 @@ Then check the limits:
 | --- | --- |
 | Press **Decline** on the card | Nothing loads from `localhost:8080`. The assistant says it got no answer. |
 | Ask it to check `https://example.com` | The assistant says Site Sentinel checks only this site. If it calls Sentinel anyway, Sentinel refuses: "Site Sentinel checks only the site that asks". |
-| Open the demo as `http://localhost:8081/` and ask for a check | Sentinel's bridge shares no actions with that origin, so no check runs. |
-| Remove `http://127.0.0.1:8081` from Sentinel's `bridge/partners.js`, reload | Same: no check runs. |
+| Open the demo as `http://localhost:8081/` and ask for a check | The check runs on `http://localhost:8081/`, the origin the page is open on. |
 | Set `allowed_peers` to `[]` in this folder's `agent-manifest.json`, run `npm run build:demo`, reload | Foxglove refuses to call Sentinel at all. |
 
 The same rules are covered by `npm test` without a browser, except the hidden-frame bridge call
@@ -84,8 +82,8 @@ and the chat UI.
 - **Where it runs:** Sentinel's network runs in your browser on your key and model, within this
   site's step limit. A call costs more than the card's token estimate.
 - **What Sentinel shares:** its bridge shares two read-only actions (`inspect_site` and
-  `list_checks`) only with the origins in Sentinel's `bridge/partners.js`, which lists
-  `http://127.0.0.1:8081`. `inspect_site` then checks only the caller's own origin. The checks run
+  `list_checks`) with every site. `inspect_site` checks only the calling site's own origin, so
+  Foxglove can check Foxglove and nothing else. The checks run
   with `fetch()` in your browser. The model only writes up the result.
 
 ### Before publishing

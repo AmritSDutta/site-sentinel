@@ -1,11 +1,10 @@
 # Integrating site-sentinel into a partner site
 
-## 0. Get approved
+## What your site can check
 
-Site Sentinel shares its checks only with the origins listed in `bridge/partners.js`, and each
-partner can check only its own origin. Ask the Sentinel owner to add your exact origin, with the
-port, such as `https://www.partner.example`. Visitors must open your site under that same origin.
-An unlisted site's assistant gets no check actions.
+Any site can call Site Sentinel, but only to check its own origin: the origin the visitor's page
+is open on, such as `https://www.partner.example`. Ask it to check any other address and it
+refuses without sending a request. Give your agent your own address to pass along.
 
 Replace `https://sentinel.example` with the host serving this repo.
 

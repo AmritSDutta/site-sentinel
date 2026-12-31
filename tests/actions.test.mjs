@@ -30,22 +30,22 @@ test("site-actions.js registers the manifest's agentTools exactly", async () => 
   assert.deepEqual(names, [...manifest.actions.agentTools].sort());
 });
 
-test("bridge-actions.js shares the reads only with approved partners, never every site", async () => {
+test("bridge-actions.js shares the reads with every site, and inspect_site there is self-only", async () => {
   const { registerActions } = await import("../bridge/bridge-actions.js");
-  const { Partners } = await import("../bridge/partners.js");
   const registry = register(registerActions);
   const entries = [...registry.entries.values()];
   assert.equal(entries.length, 2);
-  assert.ok(Partners.ORIGINS.length > 0);
   for (const entry of entries) {
     assert.equal(entry.availability, "bridge");
     assert.equal(entry.effect, "read");
-    assert.deepEqual(entry.callerOrigins, Partners.ORIGINS);
-    assert.ok(!entry.callerOrigins.includes("*"));
+    assert.deepEqual(entry.callerOrigins, ["*"]);
   }
-  for (const origin of Partners.ORIGINS) {
-    assert.equal(new URL(origin).origin, origin, `${origin} must be an exact origin`);
-  }
+  const inspect = entries.find((entry) => entry.name === "inspect_site");
+  assert.match(inspect.description, /calling site's own origin/);
+  // Through the registered entry, as the bridge runs it: a different site is refused.
+  const refused = await inspect.execute({ url: "https://fourth.test/" }, { callerOrigin: "https://third.test" });
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /checks only the site that asks/);
 });
 
 test("the bridge's inspect_site checks the caller itself", async () => {
@@ -63,7 +63,7 @@ test("the bridge's inspect_site checks the caller itself", async () => {
 test("the bridge's inspect_site refuses any other site and sends no request", async () => {
   const log = [];
   const [inspect] = SentinelActions.definitions({}, { fetch: FakeSite.fetch({}, { log }) }, { selfOnly: true });
-  for (const url of ["https://other.test/", "http://partner.test/", "https://partner.test:8443/", "https://sub.partner.test/"]) {
+  for (const url of ["https://fourth.test/", "http://partner.test/", "https://partner.test:8443/", "https://sub.partner.test/"]) {
     const result = await inspect.execute({ url }, { callerOrigin: "https://partner.test" });
     assert.equal(result.ok, false, url);
     assert.ok(result.reason, url);

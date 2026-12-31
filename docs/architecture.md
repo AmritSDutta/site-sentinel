@@ -37,11 +37,10 @@
 - Derived fetches (network files, discovery files) stay on the target's origin.
   Cross-origin references are reported as findings and not fetched.
 - The model sees the report as tool output. Our instructions tell it to treat that as data.
-- Partner access: the bridge offers `inspect_site` and `list_checks` only to origins listed in
-  `bridge/partners.js` (the runtime's `callerOrigins` filter). `inspect_site` then refuses any
-  target that is not on the caller's origin. The bridge takes the caller's origin from the
-  browser's `postMessage` event, so the calling page cannot fake it. The network file itself stays
-  public, so an unapproved site can still load the agent, but it has no tools to check with.
+- Partner access: the bridge offers `inspect_site` and `list_checks` to every site, and
+  `inspect_site` refuses any target that is not on the caller's own origin, before any request.
+  The bridge takes the caller's origin from the browser's `postMessage` event, so the calling
+  page cannot fake it. A site can check itself, never another site.
 
 ## Why two verdicts
 
