@@ -103,6 +103,10 @@ test("the Site Sentinel link is read from the page's own anchor", () => {
   assert.equal(page.getState().siteSentinel.link, href);
 });
 
+test("the state gives the address Site Sentinel may check: this site's own folder", () => {
+  assert.equal(page.getState().siteSentinel.checks, "http://127.0.0.1:8081/");
+});
+
 test("the page text matches the data it describes", () => {
   assert.ok(html.includes("30% deposit"));
   assert.ok(html.includes(SiteData.STUDIO.email));

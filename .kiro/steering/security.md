@@ -11,3 +11,4 @@ inclusion: always
 - Cap response size and apply a timeout to every fetch.
 - No secrets in the repo. The manifest keeps `mock: false` and bundles no API key.
 - Keep `peer_policy.mode` `"closed"` and `allowed_peers` explicit in our own manifest.
+- Through the bridge, a calling site may inspect only its own origin (`selfOnly`). The caller origin comes from the browser, never from arguments.

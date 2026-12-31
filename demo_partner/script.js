@@ -135,7 +135,8 @@ export class StudioPage {
       siteSentinel: {
         name: "Site Sentinel",
         link: document.getElementById("sentinel-link").getAttribute("href"),
-        what: "Checks a website's agentic readiness and security risk with no model calls.",
+        what: "Checks this site's agentic readiness and security risk with no model calls. It checks only this site.",
+        checks: new URL("./", document.URL).href,
       },
     };
   }

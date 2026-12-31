@@ -30,16 +30,55 @@ test("site-actions.js registers the manifest's agentTools exactly", async () => 
   assert.deepEqual(names, [...manifest.actions.agentTools].sort());
 });
 
-test("bridge-actions.js shares reads with every caller", async () => {
+test("bridge-actions.js shares the reads with every site, and inspect_site there is self-only", async () => {
   const { registerActions } = await import("../bridge/bridge-actions.js");
   const registry = register(registerActions);
   const entries = [...registry.entries.values()];
   assert.equal(entries.length, 2);
   for (const entry of entries) {
     assert.equal(entry.availability, "bridge");
-    assert.deepEqual(entry.callerOrigins, ["*"]);
     assert.equal(entry.effect, "read");
+    assert.deepEqual(entry.callerOrigins, ["*"]);
   }
+  const inspect = entries.find((entry) => entry.name === "inspect_site");
+  assert.match(inspect.description, /calling site's own origin/);
+  // Through the registered entry, as the bridge runs it: a different site is refused.
+  const refused = await inspect.execute({ url: "https://fourth.test/" }, { callerOrigin: "https://third.test" });
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /checks only the site that asks/);
+});
+
+test("the bridge's inspect_site checks the caller itself", async () => {
+  const log = [];
+  const [inspect] = SentinelActions.definitions({}, {
+    fetch: FakeSite.fetch(FakeSite.goodSite("https://partner.test"), { log }),
+    environment: "headless",
+  }, { selfOnly: true });
+  const result = await inspect.execute({ url: "https://partner.test/" }, { callerOrigin: "https://partner.test" });
+  assert.equal(result.ok, true);
+  assert.equal(result.report.readiness.verdict, "pass");
+  assert.ok(log.every((request) => new URL(request.url).origin === "https://partner.test"));
+});
+
+test("the bridge's inspect_site refuses any other site and sends no request", async () => {
+  const log = [];
+  const [inspect] = SentinelActions.definitions({}, { fetch: FakeSite.fetch({}, { log }) }, { selfOnly: true });
+  for (const url of ["https://fourth.test/", "http://partner.test/", "https://partner.test:8443/", "https://sub.partner.test/"]) {
+    const result = await inspect.execute({ url }, { callerOrigin: "https://partner.test" });
+    assert.equal(result.ok, false, url);
+    assert.ok(result.reason, url);
+  }
+  const unknown = await inspect.execute({ url: "https://partner.test/" }, {});
+  assert.equal(unknown.ok, false);
+  assert.match(unknown.reason, /could not tell which site/);
+  assert.deepEqual(log, []);
+});
+
+test("the bridge's descriptions tell the model it checks only the caller", () => {
+  const [inspect] = SentinelActions.definitions({}, {}, { selfOnly: true });
+  assert.match(inspect.description, /calling site's own origin/);
+  const [local] = SentinelActions.definitions();
+  assert.doesNotMatch(local.description, /calling site's own origin/);
 });
 
 test("inspect_site validates its arguments against the schema", () => {

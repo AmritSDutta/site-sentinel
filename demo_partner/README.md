@@ -2,7 +2,8 @@
 
 Foxglove Studio is a fictional web studio. Its page has a quote builder, a callback form and an
 embedded assistant. The assistant answers from the page's own data and can ask **Site Sentinel**
-(this repository's network) to check a visitor's site for agent readiness and security risk.
+(this repository's network) how ready this site is for AI agents and how risky its agent files are.
+Site Sentinel lets Foxglove check only itself.
 It shows the whole peer flow: consent card, partner call on the visitor's own model and key,
 and two separate verdicts.
 
@@ -38,8 +39,34 @@ You can use the page without a key: the quote builder and the callback form work
 - "Put the Launch package with the accessibility audit in my quote."
 - "Request a call about my quote for tomorrow morning. I'm Ana Silva, ana.silva@example.com."
   (A dialog asks you to confirm. Nothing is sent: the demo has no server.)
-- "Is http://127.0.0.1:8080/ ready for AI agents?" (Sentinel checking its own files.)
+- "Is this site ready for AI agents, and how safe is it?" (Site Sentinel checks Foxglove itself.)
+- "Check https://example.com for me." (The assistant should say Site Sentinel checks only this site.)
 - "Can you host my site and take my payment?" (The assistant should say it cannot.)
+
+## Test the partner flow end to end
+
+This needs a browser and your own provider key. Nothing else is required.
+
+1. Run `npm run demo` from the repository root. It prints both addresses.
+2. Open <http://127.0.0.1:8081/>.
+3. Scroll to **Ask Foxglove Studio**, open **AI model settings** and add your key.
+4. Ask: "Is this site ready for AI agents, and how safe is it?"
+5. A consent card names **Site Sentinel** and shows the request. Before you answer, nothing from
+   `localhost:8080` has loaded (check the browser's Network panel). Press **Allow**.
+6. The reply gives two separate verdicts, Agentic Readiness and Security Risk, with the checks
+   and findings for `http://127.0.0.1:8081/`.
+
+Then check the limits:
+
+| Try | Expected |
+| --- | --- |
+| Press **Decline** on the card | Nothing loads from `localhost:8080`. The assistant says it got no answer. |
+| Ask it to check `https://example.com` | The assistant says Site Sentinel checks only this site. If it calls Sentinel anyway, Sentinel refuses: "Site Sentinel checks only the site that asks". |
+| Open the demo as `http://localhost:8081/` and ask for a check | The check runs on `http://localhost:8081/`, the origin the page is open on. |
+| Set `allowed_peers` to `[]` in this folder's `agent-manifest.json`, run `npm run build:demo`, reload | Foxglove refuses to call Sentinel at all. |
+
+The same rules are covered by `npm test` without a browser, except the hidden-frame bridge call
+and the chat UI.
 
 ## Linked site
 
@@ -55,8 +82,9 @@ You can use the page without a key: the quote builder and the callback form work
 - **Where it runs:** Sentinel's network runs in your browser on your key and model, within this
   site's step limit. A call costs more than the card's token estimate.
 - **What Sentinel shares:** its bridge shares two read-only actions (`inspect_site` and
-  `list_checks`) with every site. Those do the checks with `fetch()` in your browser. The model only
-  writes up the result.
+  `list_checks`) with every site. `inspect_site` checks only the calling site's own origin, so
+  Foxglove can check Foxglove and nothing else. The checks run
+  with `fetch()` in your browser. The model only writes up the result.
 
 ### Before publishing
 

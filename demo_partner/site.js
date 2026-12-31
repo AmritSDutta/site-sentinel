@@ -16,7 +16,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Hi, I'm the Foxglove Studio assistant. I can explain our packages and prices, build a quote with you, request a call from the studio, and check your site's agent readiness with Site Sentinel.";
+  static GREETING = "Hi, I'm the Foxglove Studio assistant. I can explain our packages and prices, build a quote with you, request a call from the studio, and ask Site Sentinel how ready this site is for AI agents.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

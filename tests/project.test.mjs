@@ -65,6 +65,12 @@ test("the manifest is read-only, closed and key-free", () => {
   assert.deepEqual(manifest.actions.agentTools.sort(), ["inspect_site", "list_checks"]);
 });
 
+test("Sentinel's instructions say other sites may check only themselves", () => {
+  const network = json("site_sentinel.network.json");
+  const front = network.tools.find((tool) => tool.name === "site_sentinel_assistant");
+  assert.match(front.instructions, /only to check that site itself, never a different site/);
+});
+
 test("the network's tools match the manifest's actions", () => {
   const network = json("site_sentinel.network.json");
   const front = network.tools.find((tool) => tool.name === "site_sentinel_assistant");

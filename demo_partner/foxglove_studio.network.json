@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "description": "Ask about Foxglove Studio's packages and prices, build a quote, request a call, or check a site's agent readiness with Site Sentinel.",
+    "description": "Ask about Foxglove Studio's packages and prices, build a quote, request a call, or check this site's agent readiness with Site Sentinel.",
     "sample_queries": [
       "What does the Studio package include, and what does it cost with the agent-ready setup?",
       "Put the Launch package with the accessibility audit in my quote.",
       "Request a call about my quote for tomorrow morning. I'm Ana Silva, ana.silva@example.com.",
-      "Is https://example.com ready for AI agents?",
+      "Is this site ready for AI agents, and how safe is it?",
       "Can you host my site and take my payment?"
     ]
   },
@@ -31,7 +31,7 @@
     {
       "name": "foxglove_assistant",
       "function": {
-        "description": "Helps visitors choose a Foxglove Studio package, build a quote, request a call, and check a site's agent readiness.",
+        "description": "Helps visitors choose a Foxglove Studio package, build a quote, request a call, and check this site's agent readiness.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -45,7 +45,7 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors with website packages, add-ons, prices and policies, build a quote, request a call, and check how ready their site is for AI agents.\n{grounding_rules}\nHow to work:\n- Read website_get_studio_state before answering about packages, prices, policies or the quote. website_price_quote prices any combination without changing the quote. Call website_set_quote only when the visitor asks to change the quote.\n- Request a call only after a package is chosen and the visitor gave their name, email and morning or afternoon. Never guess these. Read website_get_studio_state in the same turn, then call website_request_callback.\n- To check a site's agent readiness or security risk, get its address from the visitor, then ask site_sentinel to inspect it, with only the address in the request. Report Agentic Readiness and Security Risk as two separate verdicts. After a check you may mention the Agent-ready setup add-on, without pressure.\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors with website packages, add-ons, prices and policies, build a quote, request a call, and check how ready this site is for AI agents.\n{grounding_rules}\nHow to work:\n- Read website_get_studio_state before answering about packages, prices, policies or the quote. website_price_quote prices any combination without changing the quote. Call website_set_quote only when the visitor asks to change the quote.\n- Request a call only after a package is chosen and the visitor gave their name, email and morning or afternoon. Never guess these. Read website_get_studio_state in the same turn, then call website_request_callback.\n- Site Sentinel checks only this site. When the visitor asks how ready this site is for AI agents or how safe it is, ask site_sentinel to inspect siteSentinel.checks from website_get_studio_state, with only that address in the request. Report Agentic Readiness and Security Risk as two separate verdicts. For any other site, say Site Sentinel checks only this site.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "website_get_studio_state",
         "website_price_quote",

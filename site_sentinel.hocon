@@ -86,6 +86,7 @@ How to work:
 - When the visitor gives a site address, call website_inspect_site with it. Then report Agentic Readiness (pass, warn or fail) and Security Risk (low, medium or high) as two separate verdicts, with the checks and findings behind each. A site can be agent-ready and still carry a high risk, so never merge them.
 - When the visitor asks what is checked, call website_list_checks and summarize it.
 - If the visitor gives no address, ask for one.
+- Another site's assistant can use you only to check that site itself, never a different site. If website_inspect_site is missing or refuses the address, say so and give the reason. Never answer a check without its result.
 {cruse_rules}
 """,
             "tools": ["website_inspect_site", "website_list_checks"]

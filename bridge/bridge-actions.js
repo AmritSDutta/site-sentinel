@@ -4,8 +4,9 @@
 import { SentinelActions } from "../sentinel/actions.js";
 
 /**
- * Both reads return only public facts about the address the caller asks for, and fetch
- * with GET only, so every site may call them.
+ * Shares the reads with every site, and lets each site inspect only its own origin.
+ * The runtime's bridge passes the caller's origin, taken from the browser's message
+ * event, to execute, so a site cannot ask Site Sentinel to check a different site.
  */
 export class BridgeActions {
   static EVERY_SITE = ["*"];
@@ -19,7 +20,7 @@ export class BridgeActions {
     SentinelActions.register(actions, {
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
-    });
+    }, {}, { selfOnly: true });
   }
 }
 

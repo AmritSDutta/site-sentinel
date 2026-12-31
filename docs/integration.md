@@ -1,5 +1,11 @@
 # Integrating site-sentinel into a partner site
 
+## What your site can check
+
+Any site can call Site Sentinel, but only to check its own origin: the origin the visitor's page
+is open on, such as `https://www.partner.example`. Ask it to check any other address and it
+refuses without sending a request. Give your agent your own address to pass along.
+
 Replace `https://sentinel.example` with the host serving this repo.
 
 ## 1. Allow the call in your `agent-manifest.json`
