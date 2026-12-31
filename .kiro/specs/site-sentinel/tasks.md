@@ -13,3 +13,4 @@ Status: all tasks landed with the implementation PR.
 - [x] 9. Tests: generated files in sync, runtime identical to skill copy, no keys in repo, conformance file check on loopback.
 - [x] 10. CI workflow running `npm test` and `npm run check:network`.
 - [x] 11. Update README and docs for any drift.
+- [x] 12. `demo_partner/`: themed Foxglove Studio site with chat panel, four site actions, partner call to Site Sentinel, hermetic tests, `npm run demo`.

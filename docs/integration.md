@@ -36,3 +36,8 @@ A consent card names "Site Sentinel" and the host. After Allow, the check runs i
 visitor's browser and the reply is in the chat. Model calls use the visitor's key.
 
 The sample page (`sample_site/index.html`) prints these snippets with your own values filled in.
+
+## A working example
+
+`demo_partner/` is a complete partner site that does exactly this. Run `npm run demo` and read
+`demo_partner/foxglove_studio.hocon` and `demo_partner/agent-manifest.json`.

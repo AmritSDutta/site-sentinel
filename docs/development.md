@@ -5,11 +5,13 @@ Requires Node.js 22 or newer. No `npm install` is needed: there are no dependenc
 ```shell
 npm test                 # hermetic tests
 npm run build            # regenerate network.json, agent-mcp.json, .well-known, bridge
-npm run check:network    # build with --check; fails on errors or drift
+npm run check:network    # build with --check (Sentinel and demo); fails on errors or drift
+npm run build:demo       # regenerate the demo site's network files
+npm run demo             # serve Sentinel (:8080) and the demo (:8081) together
 npm run serve            # http://localhost:8080 with CORS headers
 ```
 
-Open `http://localhost:8080/sample_site/` for the live checker.
+Open `http://127.0.0.1:8080/sample_site/` for the live checker.
 
 ## Editing rules
 
@@ -31,7 +33,7 @@ file check. Tests never call an LLM and need no key or browser. The test runner 
 
 ```shell
 npm run serve &
-node conformance/check_site.mjs http://localhost:8080/sample_site/ --local-site --files-only
+node conformance/check_site.mjs http://127.0.0.1:8080/sample_site/ --local-site --files-only
 ```
 
 The full page check needs Chrome and is not part of CI.

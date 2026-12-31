@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foxglove Studio: websites for people and AI agents</title>
+  <meta name="description" content="Foxglove Studio builds fast, accessible websites that AI agents can use too. Ask the assistant for a quote.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Foxglove Studio home">
+      <img src="favicon.svg" alt="" width="32" height="32"> Foxglove Studio
+    </a>
+    <nav aria-label="Main">
+      <a href="#packages">Packages</a>
+      <a href="#quote">Quote</a>
+      <a href="#agent-ready">Agent-ready</a>
+      <a href="#policies">Policies</a>
+      <a href="#assistant">Ask us</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <p class="eyebrow">Boutique web studio</p>
+      <h1>Websites that people <em>and</em> AI agents can both use.</h1>
+      <p class="lede">We design and build fast, accessible sites, and we can make them ready for the agents your visitors already talk to.</p>
+      <p><a class="button" href="#quote">Build a quote</a> <a class="button ghost" href="#assistant">Ask the assistant</a></p>
+    </section>
+
+    <section aria-labelledby="services-heading" class="band">
+      <h2 id="services-heading">What we do</h2>
+      <div class="cards">
+        <article><h3>Design and build</h3><p>Responsive sites in plain HTML, CSS and JavaScript, so they load fast and last.</p></article>
+        <article><h3>Accessibility</h3><p>Built and audited against WCAG 2.2 AA. Keyboard first, readable by everyone.</p></article>
+        <article><h3>Agent-ready</h3><p>An embedded assistant, a manifest and a network, so agents can answer from your real data.</p></article>
+      </div>
+    </section>
+
+    <section id="packages" aria-labelledby="packages-heading">
+      <h2 id="packages-heading">Packages</h2>
+      <p class="note">Prices are in US dollars and exclude tax.</p>
+      <div id="packages-grid" class="packages"></div>
+    </section>
+
+    <section id="quote" class="band" aria-labelledby="quote-heading">
+      <h2 id="quote-heading">Build your quote</h2>
+      <div class="quote">
+        <form id="quote-form">
+          <label for="quote-package">Package</label>
+          <select id="quote-package"></select>
+          <fieldset>
+            <legend>Add-ons</legend>
+            <div id="addons-list"></div>
+          </fieldset>
+          <p id="quote-status" class="error" role="status"></p>
+        </form>
+        <aside class="summary" aria-live="polite" aria-labelledby="summary-heading">
+          <h3 id="summary-heading">Your quote</h3>
+          <p id="quote-summary">No package chosen yet.</p>
+          <dl>
+            <dt>One-time total</dt><dd id="quote-total">$0.00</dd>
+            <dt>Monthly</dt><dd id="quote-monthly">None</dd>
+            <dt>Timeline</dt><dd id="quote-weeks">-</dd>
+            <dt>Deposit (30%)</dt><dd id="quote-deposit">$0.00</dd>
+          </dl>
+        </aside>
+      </div>
+
+      <form id="callback-form" class="callback" aria-labelledby="callback-heading">
+        <h3 id="callback-heading">Request a call</h3>
+        <p class="note">This demo has no server. Your request stays in this page and nothing is sent.</p>
+        <label for="callback-name">Name</label>
+        <input id="callback-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+        <label for="callback-email">Email</label>
+        <input id="callback-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+        <label for="callback-window">Best time</label>
+        <select id="callback-window" name="window">
+          <option value="morning">Morning</option>
+          <option value="afternoon">Afternoon</option>
+        </select>
+        <button type="submit" class="button">Request a call</button>
+        <p id="callback-status" role="status"></p>
+      </form>
+    </section>
+
+    <section id="agent-ready" aria-labelledby="agent-heading">
+      <h2 id="agent-heading">Is your site ready for AI agents?</h2>
+      <p>Before we quote an agent-ready setup, we like to know where your site stands. Ask the assistant below to check your site's address. It calls
+        <a id="sentinel-link" href="http://localhost:8080/sample_site/">Site Sentinel</a>, a partner network that reads your public agent files and reports two separate verdicts: Agentic Readiness and Security Risk.
+        The checks run in your browser and cost no model tokens. You approve the call on a consent card first.</p>
+    </section>
+
+    <section id="policies" class="band" aria-labelledby="policies-heading">
+      <h2 id="policies-heading">How we work</h2>
+      <ol class="steps">
+        <li><strong>Workshop.</strong> We agree the scope and the pages.</li>
+        <li><strong>Design.</strong> Two rounds of revisions are included.</li>
+        <li><strong>Build.</strong> Plain, fast code that you own.</li>
+        <li><strong>Launch.</strong> We deploy to your static host. We do not host sites.</li>
+      </ol>
+      <p>A 30% deposit starts the work. The balance is due at launch. Contact: <a href="mailto:hello@foxglove.example">hello@foxglove.example</a>, +1 555 0100, Monday to Friday, 9:00 to 17:00 Eastern Time.</p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Foxglove Studio</h2>
+      <p>Ask about packages and prices, build a quote together, request a call, or have your site's agent readiness checked.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Foxglove Studio is a fictional studio built to demonstrate <a href="https://github.com/AmritSDutta/site-sentinel">site-sentinel</a>. Nothing here is sold.</p>
+  </footer>
+</body>
+</html>

@@ -52,3 +52,11 @@ Readiness and Security Risk are computed independently and shown side by side.
 - Discovery files are read from the checked site's own folder (`<base>/.well-known/`), where
   the agentify build writes them, not only from the origin root.
 - S05 and S06 only consider strings that are a URL by themselves. URLs in prose are ignored.
+
+## Demo partner site
+
+`demo_partner/` is a second, separate static site (Foxglove Studio) with its own manifest,
+network, runtime copy and tests. Its front agent lists Site Sentinel's network URL as a tool, and
+its manifest pins Sentinel's origin in `allowed_peers`. It exists to exercise the peer flow:
+consent card, partner network running on the visitor's model and key, and Sentinel's read
+actions through its bridge. It is not part of Sentinel's deployment. See `demo_partner/README.md`.
