@@ -1,0 +1,28 @@
+# Dependencies and tooling
+node_modules/
+npm-debug.log*
+
+# Environment and secrets (never commit provider keys)
+.env
+.env.*
+!.env.example
+*.pem
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Test and tool output
+coverage/
+*.log
+tmp/
+.tmp/
+
+# Local clones of reference repos
+.ref-aw/
+
+# Kiro: keep specs and steering, ignore local session state
+.kiro/settings/
+.kiro/artifacts/
