@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Sentinel: agentic readiness and security checker</title>
+  <style>
+    :root { --pass: #15803d; --warn: #b45309; --fail: #b91c1c; --ink: #111827; --mute: #4b5563; --line: #d1d5db; }
+    body { margin: 0 auto; max-width: 860px; padding: 24px 16px 64px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); }
+    h1 { margin-bottom: 4px; }
+    h2 { margin-top: 36px; }
+    code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+    pre { background: #f3f4f6; padding: 12px; overflow-x: auto; border-radius: 6px; }
+    .lede { color: var(--mute); margin-top: 0; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type=text] { flex: 1 1 320px; padding: 8px; font: inherit; border: 1px solid var(--line); border-radius: 6px; }
+    button { padding: 8px 16px; font: inherit; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: progress; }
+    .verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+    .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+    .badge { font-weight: 700; text-transform: uppercase; }
+    .pass, .low { color: var(--pass); } .warn, .medium { color: var(--warn); } .fail, .high { color: var(--fail); }
+    ul.items { list-style: none; padding: 0; margin: 8px 0 0; }
+    ul.items li { padding: 4px 0; border-top: 1px solid #eee; font-size: 14px; }
+    .error { color: var(--fail); }
+    @media (max-width: 640px) { .verdicts { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Site Sentinel</h1>
+  <p class="lede">Check whether a website is ready for AI agents, and what security risk its published agent files carry. It runs in your browser, with no backend and no model calls.</p>
+
+  <h2>Live checker</h2>
+  <form id="check-form">
+    <label for="target" hidden>Site address</label>
+    <input id="target" type="text" inputmode="url" autocomplete="off" spellcheck="false">
+    <button id="run" type="submit">Check</button>
+  </form>
+  <p class="lede">Defaults to this site's own manifest. Another site must send CORS headers for its public files.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="result" hidden>
+    <div class="verdicts">
+      <div class="card"><div>Agentic Readiness: <span id="readiness-verdict" class="badge"></span></div><ul id="readiness-list" class="items"></ul></div>
+      <div class="card"><div>Security Risk: <span id="security-verdict" class="badge"></span></div><ul id="security-list" class="items"></ul></div>
+    </div>
+  </div>
+
+  <h2>What it checks</h2>
+  <p><strong>Agentic Readiness</strong> (Pass, Warn, Fail): <code>agent-manifest.json</code> and the network files it names exist and parse, the files can be read across origins, and discovery files (<code>agent-mcp.json</code>, <code>.well-known/</code>) exist.</p>
+  <p><strong>Security Risk</strong> (Low, Medium, High): an open peer policy or missing <code>allowed_peers</code>, write or irreversible actions with no declared confirmation gate, prompt-injection patterns in published text, external origins that are not pinned, plain-HTTP origins, and embedded secrets.</p>
+  <p>The two verdicts are separate on purpose. A site can be agent-ready and still be unsafe.</p>
+
+  <h2>Why it costs no model tokens</h2>
+  <p>Every check is plain JavaScript: <code>fetch()</code>, JSON parsing and text patterns. All fetched content is treated as data and is never run or inserted as HTML. When another site's assistant calls Site Sentinel, a model only writes up the result, and it runs on that visitor's own provider and key. Nothing here bundles a key.</p>
+
+  <h2>Add Site Sentinel to your site</h2>
+  <p>1. Allow it in your <code>agent-manifest.json</code>:</p>
+  <pre id="snippet-manifest"></pre>
+  <p>2. List it as a tool of your front agent in your <code>.hocon</code>, then rebuild:</p>
+  <pre id="snippet-hocon"></pre>
+
+  <script type="module">
+    import { Inspector } from "../sentinel/inspect.js";
+
+    const $ = (id) => document.getElementById(id);
+    const sentinelBase = new URL("../", location.href).href;
+    const sentinelOrigin = new URL(sentinelBase).origin;
+    const networkUrl = new URL("site_sentinel", sentinelBase).href;
+
+    $("target").value = new URL("../agent-manifest.json", location.href).href;
+    $("snippet-manifest").textContent = JSON.stringify({
+      allowed_peers: [sentinelOrigin],
+      peer_policy: { mode: "closed", deny_origins: [], note: "Calls Site Sentinel after the visitor agrees." },
+    }, null, 2);
+    $("snippet-hocon").textContent = [
+      '"link_labels": {',
+      `    "${networkUrl}": "Site Sentinel"`,
+      "},",
+      '"tools": [',
+      "    {",
+      '        "name": "<your_front_agent>",',
+      `        "tools": ["${networkUrl}"]`,
+      "    }",
+      "]",
+    ].join("\n");
+
+    // Fill a list with one line per item. textContent only: reports contain untrusted text.
+    const fill = (list, items, key) => {
+      list.replaceChildren(...items.map((item) => {
+        const li = document.createElement("li");
+        const tag = document.createElement("strong");
+        tag.className = item[key];
+        tag.textContent = `${item[key]} `;
+        li.append(tag, `${item.id} ${item.title}: ${item.detail}`);
+        return li;
+      }));
+      if (items.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No findings.";
+        list.append(li);
+      }
+    };
+
+    $("check-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = $("status");
+      const button = $("run");
+      status.className = "";
+      status.textContent = "Checking…";
+      button.disabled = true;
+      $("result").hidden = true;
+      try {
+        const outcome = await Inspector.inspect($("target").value, { environment: "browser" });
+        if (!outcome.ok) {
+          status.className = "error";
+          status.textContent = outcome.reason;
+          return;
+        }
+        const { readiness, security } = outcome.report;
+        $("readiness-verdict").textContent = readiness.verdict;
+        $("readiness-verdict").className = `badge ${readiness.verdict}`;
+        $("security-verdict").textContent = security.assessed ? security.risk : `${security.risk} (not assessed)`;
+        $("security-verdict").className = `badge ${security.risk}`;
+        fill($("readiness-list"), readiness.checks, "status");
+        fill($("security-list"), security.findings, "severity");
+        $("result").hidden = false;
+        status.textContent = `Checked ${outcome.report.target}`;
+      } catch (error) {
+        status.className = "error";
+        status.textContent = "The check failed unexpectedly.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

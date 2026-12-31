@@ -13,7 +13,7 @@ The verdict is the worst status among the checks.
 | R03 | Each referenced network file | Same-origin file parses as JSON | Cross-origin reference (not fetched) | Missing or invalid JSON |
 | R04 | Cross-origin read allowed | `Access-Control-Allow-Origin` is `*` or the caller origin, or the browser read succeeded | Header names another origin | Blocked, or no header in headless mode |
 | R05 | `agent-mcp.json` | Present and valid JSON | Absent | Present but invalid JSON |
-| R06 | `.well-known/` discovery files | At least one `<protocol>.json` or `<protocol>-agent.json` | Absent or protocol unknown | |
+| R06 | `.well-known/` discovery files in the site folder | At least one `<protocol>.json` or `<protocol>-agent.json` | Absent or protocol unknown | |
 | R07 | Front agent declared in network file | Network lists an agent named `front_man` | Cannot tell | Missing |
 
 ## Security Risk (`low` / `medium` / `high`)
@@ -26,7 +26,7 @@ The risk is the highest finding severity, or `low` when there are no findings.
 | S02 | `allowed_peers` missing (medium), contains `*` (high), or `peer_policy` missing (medium) | medium / high |
 | S03 | Action in `actions.agentTools` that writes or is irreversible without a declared confirmation gate | medium / high |
 | S04 | Prompt-injection pattern in manifest or network text | medium / high |
-| S05 | External origin referenced but not pinned in `allowed_peers` | medium |
+| S05 | External origin referenced (a string that is a URL by itself) but not pinned in `allowed_peers`; the model router is low | low / medium |
 | S06 | Non-HTTPS origin (loopback excepted) | high |
 | S07 | Secret-like string (API key, bearer token) in a public file | high |
 

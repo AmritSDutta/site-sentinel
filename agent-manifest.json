@@ -1,0 +1,78 @@
+{
+  "brand": "Site Sentinel",
+  "networks": [
+    {
+      "name": "site_sentinel",
+      "front_man": "site_sentinel_assistant",
+      "hocon": "./site_sentinel.network.json",
+      "description": "Check a website's agentic readiness and security risk with deterministic checks that cost no model tokens.",
+      "tags": [
+        "agentified-website",
+        "readiness",
+        "security"
+      ],
+      "sample_queries": [
+        "Is https://example.com ready for AI agents?",
+        "What does site-sentinel check?",
+        "Check https://example.com for security risks.",
+        "Book me a flight to Paris."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites. Other sites may call this one."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "site_sentinel",
+    "front_man": "site_sentinel_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "site_sentinel",
+        "front_man": "site_sentinel_assistant",
+        "aliases": [
+          "site_sentinel",
+          "site_sentinel_assistant"
+        ],
+        "url": "site_sentinel"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "inspect_site",
+      "list_checks"
+    ]
+  }
+}

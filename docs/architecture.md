@@ -42,3 +42,13 @@
 
 An agent-ready site can still be unsafe (open peer policy, ungated irreversible actions).
 Readiness and Security Risk are computed independently and shown side by side.
+
+## Layout notes
+
+- `sentinel/`, `tests/`, `docs/` and `THIRD_PARTY.md` are additions to the directory layout in
+  `REQUIREMENTS.md`. They hold the shared check logic, the hermetic tests and docs.
+- `sample_site/index.html` is one file with inline CSS and a module script. It imports
+  `../sentinel/*.js`, so it must be served over HTTP (use `npm run serve`), not opened from disk.
+- Discovery files are read from the checked site's own folder (`<base>/.well-known/`), where
+  the agentify build writes them, not only from the origin root.
+- S05 and S06 only consider strings that are a URL by themselves. URLs in prose are ignored.
