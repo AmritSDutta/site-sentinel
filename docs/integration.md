@@ -13,8 +13,7 @@ Replace `https://sentinel.example` with the host serving this repo.
 
 ## 2. Add the tool to your `.hocon`
 
-The tool name is derived from the network URL path (`https://sentinel.example/site_sentinel`
-becomes `sentinel_example_site_sentinel` style names). Use the exact URL:
+List the exact network URL in your calling agent's `tools` and in `link_labels`:
 
 ```hocon
 "link_labels": {
